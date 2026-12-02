@@ -1284,7 +1284,7 @@ window.TP = (function(){
       <p class="date" data-edit="january-29-2027">January 29, 2027</p>
       <p class="where" data-edit="the-addison-boca-raton">The Addison
 Boca Raton, Florida</p>
-      <a class="tlink" href="#rsvp" data-edit="kindly-reply-by-december-1">Kindly reply by December 1</a>
+      <a class="tlink" href="#rsvp" data-edit="kindly-reply-by-december-1">Kindly reply</a>
     </div>
   </section>
 
@@ -1541,7 +1541,7 @@ Bring your swimsuit, a cover-up and sunglasses!</p></div></div></div>
 
   <section class="reply rs" id="rsvp">
     <div class="rs-side">
-      <p class="label" data-edit="kindly-reply-by-december-1-2">Kindly reply by December 1</p>
+      <p class="label" data-edit="kindly-reply-by-december-1-2">Kindly reply</p>
       <h2 class="rs-script" data-edit="will-you-join-us">Will you join us?</h2>
       <p class="story story-dark" data-edit="story-reply">All that’s missing is you!</p>
       <div class="env-stage" id="envStage">
@@ -2112,7 +2112,6 @@ section.finale .g-switch button{color:var(--on-photo)}
     { key: 'wedding', name: 'The Wedding', when: 'Friday, January 29 · 5:30 PM' },
     { key: 'brunch', name: 'Farewell Beach Party', when: 'Saturday, January 30 · 11:00 AM to 2:00 PM' }
   ];
-  var DEADLINE = new Date('2026-12-02T00:00:00-05:00');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var db = null, me = null, parties = null, current = null, state = null, saved = null, busy = false;
   var ready = Promise.resolve(); db = window.TP;
@@ -2153,7 +2152,7 @@ section.finale .g-switch button{color:var(--on-photo)}
   }
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function say(t){ msg.textContent = ''; var parts = String(t || '').split('(914) 364-1653'); parts.forEach(function(x, i){ if (i) { var a = document.createElement('a'); a.href = 'sms:+19143641653'; a.textContent = '(914) 364-1653'; msg.appendChild(a); } msg.appendChild(document.createTextNode(x)); }); }
-  function closed(){ return new Date() >= DEADLINE; }
+  function closed(){ return false; }   // replies stay open, no end date
   function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? 0 : ms); }); }
   function arrow(){ return '<svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5"/></svg>'; }
   function pill(label, cls, fn){ var b = el('button', 'pill' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = '<span></span>' + arrow(); b.firstChild.textContent = label; b.addEventListener('click', fn); return b; }
@@ -2255,7 +2254,7 @@ section.finale .g-switch button{color:var(--on-photo)}
     var top = el('div', 'sh-top');
     top.appendChild(el('p', 'sh-l', 'We saved you a seat'));
     var shn = el('p', 'sh-n'); envName(shn, current.envelope); top.appendChild(shn);
-    top.appendChild(el('p', 'sh-s', 'Reply for everyone on your invitation. You can change it until December 1.'));
+    top.appendChild(el('p', 'sh-s', 'Reply for everyone on your invitation. You can change it anytime.'));
     flow.appendChild(top);
     var bar, progText, progFill, send, err;
     function answered(){ var n = 0, t = 0; state.members.forEach(function(m){ EVENTS.forEach(function(ev){ t++; if (m.events[ev.key]) n++; }); }); return [n, t]; }
@@ -2324,7 +2323,7 @@ section.finale .g-switch button{color:var(--on-photo)}
       var doc = { envelope: current.envelope, members: state.members.map(function(m){ return { name: m.name.trim(), guest: m.guest, events: m.events }; }), note: state.note.trim(), song: state.song.trim(), updatedAt: new Date().toISOString() };
       if (me) doc.by = me;
       try { var res = await TP.reply({ id: current.id, members: doc.members, song: doc.song, note: doc.note }); if (!res || !res.ok) throw { code: res && res.error }; doc = res.reply; current.reply = doc; }
-      catch (e2) { send.disabled = false; update(); err.textContent = (e2 && e2.code === 'closed') ? 'Replies closed on December 1. Please text Amanda at (914) 364-1653 with any changes.' : 'Your reply didn\'t send. Please try again.'; return; }
+      catch (e2) { send.disabled = false; update(); err.textContent = (e2 && e2.code === 'closed') ? 'Your reply didn\'t send. Please text Amanda at (914) 364-1653 and we\'ll add it for you.' : 'Your reply didn\'t send. Please try again.'; return; }
       saved = doc; document.dispatchEvent(new CustomEvent('teppers:rsvp', { detail: { party: current, reply: doc } })); sealUp(doc);
     }
   }
@@ -2420,7 +2419,7 @@ section.finale .g-switch button{color:var(--on-photo)}
     box.appendChild(el('p', 'd-h', (earlier ? 'Welcome back' : 'Thank you') + (who ? ', ' + who : '')));
     var when = doc.updatedAt ? new Date(doc.updatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
     if (doc.song) box.appendChild(el('p', 'd-song', '\u201C' + doc.song + '\u201D is on the list.'));
-    box.appendChild(el('p', 'd-s', earlier ? 'Your reply arrived on ' + when + '. You can change it until December 1.' : 'Your reply is on its way to us. We can\'t wait to celebrate with you.'));
+    box.appendChild(el('p', 'd-s', earlier ? 'Your reply arrived on ' + when + '. You can change it anytime.' : 'Your reply is on its way to us. We can\'t wait to celebrate with you.'));
     var coming = doc.members.some(function(m){ return EVENTS.some(function(ev){ return m.events[ev.key] === 'yes'; }); });
     var city = current && current.city, LOCAL = ['Boca Raton', 'Delray Beach', 'Boynton Beach'];
     var trip = null;
