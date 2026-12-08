@@ -207,6 +207,15 @@ html,body{font-size:17px}
 .d-guest .nm small{display:block;color:var(--ink-soft);font-size:12px}
 .d-guest button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
 .d-guest.sel{background:#F0EEE6;margin:0 -10px;padding:9px 10px;border-radius:10px}
+.fam-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.fam-lab{font-size:14px;font-weight:600;color:var(--ink)}
+.fam-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--band);border:1px solid var(--line)}
+.fam-b{border:0;background:transparent;border-radius:9px;padding:9px 14px;font-size:15px;min-height:42px;color:var(--ink-soft)}
+.fam-b.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(47,52,38,.15)}
+.fam-b.fam-glass.on{background:#E8A0B4;color:#5E1F33}
+.fam-b.fam-tepper.on{background:#8DB2DA;color:#17375C}
+.fam-b.fam-mixed.on{background:#BBA9DA;color:#3B2B63}
+.lg-fam{font-family:var(--f-disp);font-style:italic;font-weight:600;font-size:14px}
 .lock-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--ink-soft)}
 .tbl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn.ghost.danger{color:var(--rose);border-color:var(--rose)}
@@ -350,6 +359,9 @@ html,body{font-size:17px}
     <div class="legend">
       <span><i style="background:#E8A0B4"></i>Amanda</span>
       <span><i style="background:#8DB2DA"></i>Joey</span>
+      <span><i style="background:#E8A0B4;border-radius:50%"></i><em class="lg-fam" style="color:#A3485F">Glass</em> table</span>
+      <span><i style="background:#8DB2DA;border-radius:50%"></i><em class="lg-fam" style="color:#2F5F94">Tepper</em> table</span>
+      <span><i style="background:#BBA9DA;border-radius:50%"></i><em class="lg-fam" style="color:#5E4A8A">Mixed</em> table</span>
       <span><i style="background:var(--green)"></i>Taken seat</span>
       <span><i style="border:1.5px solid var(--champagne-line)"></i>Open seat</span>
       <span><i style="background:var(--rose)"></i>Over capacity</span>
@@ -550,8 +562,9 @@ function drawMap(){
   var t1l = sv('text',{x:1745,y:1290,'text-anchor':'middle','font-size':72,'font-family':'Fraunces',fill:'#2F3426','pointer-events':'none'}); t1l.textContent='1'; g1.appendChild(t1l);
   var cnt1 = sv('text',{x:1745,y:1340,'text-anchor':'middle','font-size':32,'font-family':'Hanken Grotesk',fill:'#64695A','pointer-events':'none'}); g1.appendChild(cnt1);
   var lk1 = sv('text',{x:1745,y:1210,'text-anchor':'middle','font-size':40,'pointer-events':'none'}); g1.appendChild(lk1);
+  var fam1 = sv('text',{x:1745,y:1300,'text-anchor':'middle','font-size':96,'font-family':'Fraunces','font-style':'italic','font-weight':600,'pointer-events':'none',display:'none',stroke:'#F4EFE5','stroke-width':10,'paint-order':'stroke'}); g1.appendChild(fam1);
   m.appendChild(g1);
-  TBL[1] = {g:g1,top:top1,cnt:cnt1,lk:lk1,serp:true};
+  TBL[1] = {g:g1,top:top1,cnt:cnt1,lk:lk1,num:t1l,fam:fam1,serp:true,x:1745,y:1290};
   top1.addEventListener('click', function(){ tapTable(1); });
 
   ROUNDS.forEach(function(t){
@@ -566,8 +579,9 @@ function drawMap(){
     var tl = sv('text',{x:t.x,y:t.y+14,'text-anchor':'middle','font-size':t.big?78:68,'font-family':'Fraunces',fill:'#2F3426','pointer-events':'none'}); tl.textContent=String(t.n); g.appendChild(tl);
     var cnt = sv('text',{x:t.x,y:t.y+(t.big?66:56),'text-anchor':'middle','font-size':t.big?30:27,'font-family':'Hanken Grotesk',fill:'#64695A','pointer-events':'none'}); g.appendChild(cnt);
     var lk = sv('text',{x:t.x,y:t.y-(t.big?62:52),'text-anchor':'middle','font-size':34,'pointer-events':'none'}); g.appendChild(lk);
+    var fam = sv('text',{x:t.x,y:t.y+22,'text-anchor':'middle','font-size':t.big?72:60,'font-family':'Fraunces','font-style':'italic','font-weight':600,'pointer-events':'none',display:'none'}); g.appendChild(fam);
     m.appendChild(g);
-    TBL[t.n] = {g:g,top:top,cnt:cnt,lk:lk,big:t.big};
+    TBL[t.n] = {g:g,top:top,cnt:cnt,lk:lk,num:tl,fam:fam,big:t.big,x:t.x,y:t.y};
     top.addEventListener('click', function(){ tapTable(t.n); });
   });
   m.appendChild(names);
@@ -578,6 +592,8 @@ var COUPLE_ROLE = {
   'p095:1': {fill:'#E8A0B4', stroke:'#C9738D', icon:'M0 -19a4.5 4.5 0 1 0 .01 0Z M-4.5 -11 Q0 -13 4.5 -11 L5.5 -2 L14 16 L-14 16 L-5.5 -2Z M-6.5 -19 Q-12 -6 -15 9 L-12.5 9 Q-9 -5 -4 -15Z'},
   'p095:0': {fill:'#8DB2DA', stroke:'#5C86B5', icon:'M0 -19a4.5 4.5 0 1 0 .01 0Z M-12 -9 L-1.5 -5 L-1.5 -1 L-12 3Z M12 -9 L1.5 -5 L1.5 -1 L12 3Z M-10 6 L-2 6 L0 9 L2 6 L10 6 L13 16 L-13 16Z'}
 };
+/* Optional family label per table (left off for mixed tables) */
+var FAMILY = { Glass:{tint:'#E8A0B4', ink:'#A3485F'}, Tepper:{tint:'#8DB2DA', ink:'#2F5F94'}, Mixed:{tint:'#BBA9DA', ink:'#5E4A8A'} };
 function SEAT_COUNT(n, dflt){ var info = tableInfo(n); return info.seats || dflt; }
 function addChair(parent, names, n, seat, x, y, ang, sz, nx, ny, stroke){
   var g = sv('g',{'class':'seat','data-n':n,'data-s':seat});
@@ -627,7 +643,18 @@ function renderMap(){
     T.g.classList.toggle('locked', !!info.lockedBy);
     T.g.classList.toggle('target', picking && !info.lockedBy);
     T.top.setAttribute('stroke-opacity', S.open===n ? .9 : 0);
-    T.top.setAttribute('fill-opacity', info.lockedBy ? .07 : 0);
+    var F = FAMILY[info.family||''];
+    if (F){
+      T.top.setAttribute('fill', F.tint); T.top.setAttribute('fill-opacity', info.lockedBy ? .55 : .45);
+      T.fam.textContent = info.family; T.fam.setAttribute('fill', F.ink); T.fam.setAttribute('display','');
+      if (T.serp){ T.num.setAttribute('y', 1200); T.num.setAttribute('font-size', 48); T.cnt.setAttribute('y', 1352); T.lk.setAttribute('y', 1140); }
+      else { var R=T.big?142:118; T.num.setAttribute('y', T.y-R*0.42); T.num.setAttribute('font-size', T.big?46:40); T.cnt.setAttribute('y', T.y+R*0.62); T.lk.setAttribute('y', T.y-R*0.72); }
+    } else {
+      T.top.setAttribute('fill','#000'); T.top.setAttribute('fill-opacity', info.lockedBy ? .07 : 0);
+      T.fam.setAttribute('display','none');
+      if (T.serp){ T.num.setAttribute('y', 1290); T.num.setAttribute('font-size', 72); T.cnt.setAttribute('y', 1340); T.lk.setAttribute('y', 1210); }
+      else { T.num.setAttribute('y', T.y+14); T.num.setAttribute('font-size', T.big?78:68); T.cnt.setAttribute('y', T.y+(T.big?66:56)); T.lk.setAttribute('y', T.y-(T.big?62:52)); }
+    }
   });
   layoutNames();
 }
@@ -939,6 +966,13 @@ function renderDrawer(){
     el('div',{cls:'row'},[ el('div',{cls:'d-title',text:'Table '+n}), el('button',{cls:'x',type:'button','aria-label':'Close',text:'×',onclick:closeDrawer}) ]),
     meter,
     el('div',{cls:'d-sub'},[ el('span',{text:list.length+' of '+info.seats+' seats filled'}), el('span',{text: over? (list.length-info.seats)+' over' : (info.seats-list.length)+' open'}) ]),
+    (function(){
+      var cur = info.family||'';
+      var mk = function(val, label){ return el('button',{type:'button',cls:'fam-b'+(cur===val?' on':'')+(val?' fam-'+val.toLowerCase():''),'aria-pressed':cur===val?'true':'false',text:label,
+        onclick:function(){ if (cur===val) return; send({action:'family',table:n,family:val}, val ? 'Table '+n+' labeled '+val : 'Label removed from Table '+n); }}); };
+      return el('div',{cls:'fam-row'},[ el('span',{cls:'fam-lab',text:'Whose table?'}),
+        el('div',{cls:'fam-seg',role:'group','aria-label':'Family label for this table'},[ mk('Glass','Glass'), mk('Tepper','Tepper'), mk('Mixed','Mixed'), mk('','No label') ]) ]);
+    })(),
     el('div',{cls:'lock-row'},[ lockBtn, el('span',{text: info.lockedBy ? '🔒 Finished by '+info.lockedBy+'. Reopen it to make changes.' : (n===1?'The long table with Amanda & Joey':'') }) ]),
     info.lockedBy ? null : el('div',{cls:'tbl-actions'},[
       el('button',{cls:'btn small ghost',type:'button',text:'⇄ Swap with another table',onclick:function(){ pickSwap(n); }}),
